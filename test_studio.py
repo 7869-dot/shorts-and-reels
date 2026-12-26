@@ -90,8 +90,17 @@ class TestStudio(unittest.TestCase):
         from dashboard import create_app
         url = "http://127.0.0.1:8000"
         with TestClient(create_app(self.root), base_url=url) as client:
+            self.assertIn("Stop all runs", client.get("/").text)
             self.assertFalse(client.get("/api/status").json()["stopped"])
             self.assertEqual(client.post("/api/stop").status_code, 403)
             headers = {"origin": url, "x-views": "stop"}
             self.assertEqual(client.post("/api/stop", headers=headers).status_code, 200)
             self.assertTrue(client.get("/api/status").json()["stopped"])
+
+    def test_backup(self):
+        self.execute(studio.Fixture())
+        studio.stop(self.db)
+        copy = sqlite3.connect(studio.backup(self.db, self.root))
+        self.addCleanup(copy.close)
+        self.assertTrue(studio.stopped(copy))
+        self.assertEqual(copy.execute("SELECT count(*) FROM runs").fetchone()[0], 1)

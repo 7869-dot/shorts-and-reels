@@ -41,6 +41,21 @@ def stop(db):
     db.execute("INSERT INTO events(event) VALUES('global stop')")
 
 
+def backup(db, folder):
+    directory = folder / "backups"
+    directory.mkdir(exist_ok=True)
+    name = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%f.sqlite")
+    target = directory / name
+    copy = sqlite3.connect(target)
+    try:
+        db.backup(copy)
+        if copy.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+            raise RuntimeError("backup failed integrity check")
+    finally:
+        copy.close()
+    return target
+
+
 def assign(index):
     block, offset = divmod(index, 5)
     slot = random.Random(f"art-v1-{block}").randrange(5)
@@ -138,11 +153,13 @@ class Fixture:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("operation", choices=["dry-run", "stop", "status"])
+    parser.add_argument("operation", choices=["dry-run", "stop", "status", "backup"])
     args = parser.parse_args()
     db = connect()
     if args.operation == "stop":
         stop(db)
+    elif args.operation == "backup":
+        print(backup(db, RUNTIME))
     elif args.operation == "dry-run":
         day = datetime.now(timezone.utc).date().isoformat()
         if db.execute("SELECT 1 FROM runs WHERE day=?", (day,)).fetchone():

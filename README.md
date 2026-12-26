@@ -14,10 +14,12 @@ open Command Prompt in Views and run these commands.
 python -m unittest -v
 python studio.py dry-run
 python studio.py status
+python studio.py backup
 python dashboard.py
 ```
 
-Open http://127.0.0.1:8000/api/status to inspect the last 30 simulated runs.
+Open http://127.0.0.1:8000/ for the temporary stop console and the last 30 simulated runs.
+The backup command saves an integrity-checked SQLite snapshot in runtime/backups.
 Use Ctrl+C to close the dashboard server. In a second Command Prompt in
 Views, use `python studio.py stop` to latch the production stop. Confirm
 `Stopped: True` via status. The stop survives a restart. No automatic reset.
@@ -49,7 +51,7 @@ See [pricing](https://aistudio.google.com/docs/pricing) and
 Before live use, verify provider access, eligible balance, expiry and a
 hard spending boundary. Verify actual response schemas, validate media
 duration, resolution, sound, originality and licensing, and add recovery
-and backups. No generated code is executed. Sandbox and protected filesystem
+and scheduled backups. No generated code is executed. Sandbox and protected filesystem
 permissions are required before agent-written code runs. No automatic
 promotion, YouTube integration or performance learning is active.
 Keep this repository private. Review every staged path before pushing.
