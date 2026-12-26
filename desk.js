@@ -23,6 +23,12 @@ function modal(title,...nodes){
 }
 $("close").onclick=()=>$("modal").close();
 function settings(){
+  if(location.hostname.endsWith(".onrender.com")){
+    modal("Render settings",el("p",desk.configured?
+      "API key configured on Render. The studio allows 10 attempts per UTC month. Save a copy of important drafts.":
+      "Preview mode. Before setting OPENAI_API_KEY in Render, attach a persistent disk at /var/data on a paid instance. Never paste secrets in the topic."));
+    return;
+  }
   const link=el("a","Open OpenAI API keys ↗");
   link.href="https://platform.openai.com/api-keys";link.target="_blank";link.rel="noopener noreferrer";
   modal("OpenAI API",el("p",desk.configured?"Key loaded on the server. API access is checked only when you generate.":"Preview mode. In Command Prompt, stop the server with Ctrl+C. Restart it with the command below and paste the key into the hidden terminal prompt."),

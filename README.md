@@ -1,5 +1,35 @@
 # Views · AI and technology documentaries
 
+## Optional private Render web service
+
+The local setup below needs no hosting subscription. For remote access,
+connect this repository to a new **Web Service** in Render. Select main,
+Python 3, root directory left blank, and disable automatic deploys to keep
+control over what code can access your API key. Use these settings:
+
+| Setting | Value |
+|---|---|
+| Build command | `pip install -r requirements.txt` |
+| Start command | `uvicorn render_app:build --factory --host 0.0.0.0 --port $PORT` |
+| Health check | `/healthz` |
+| Environment | `STUDIO_PASSWORD` set to a unique random 32-character ASCII password |
+
+First deploy a preview without an OpenAI key. Use the HTTPS onrender.com
+address, username `owner` and the password saved in the Render dashboard.
+An incognito window should require login before displaying the sample.
+Only the health check is public. The preview uses temporary storage.
+Do not use the local desk:app entry point as the public start command.
+
+For live generation, first review recurring costs and choose a paid web
+instance with a disk mounted at `/var/data`. Then set `OPENAI_API_KEY`
+as a secret environment variable on the service and redeploy. The service
+refuses to start with a key unless the mount is present. Use one instance
+and one worker. Hosting has a separate SQLite database and 10 attempts per
+UTC month. The local quota is independent. Use one live environment at a
+time. Neither counter tracks actual charges or limits your provider bill.
+Do not share the password or add secrets to Git. The browser caches HTTP
+Basic credentials, so use a private window and close it after use.
+
 ## Script studio
 
 From Command Prompt in Views, run `python desk.py --key`. Paste an OpenAI

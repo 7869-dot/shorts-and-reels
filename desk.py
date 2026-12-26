@@ -24,7 +24,8 @@ KEY = os.getenv("OPENAI_API_KEY", "").strip()
 LOCK = threading.Lock()
 CAP = 40
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1"])
+HOSTS = ["127.0.0.1"]
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=HOSTS)
 
 
 @app.middleware("http")

@@ -11,3 +11,5 @@
 !desk.css
 !desk.js
 !requirements.txt
+!render_app.py
+!test_render.py

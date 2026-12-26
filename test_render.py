@@ -1,0 +1,40 @@
+from pathlib import Path
+from unittest import TestCase
+from unittest.mock import patch
+from fastapi.testclient import TestClient
+import desk
+import render_app
+
+
+class RenderTests(TestCase):
+    def setUp(self):
+        for name, value in (("KEY",""), ("ORIGIN",desk.ORIGIN), ("OUT",desk.OUT),
+                            ("CAP",desk.CAP), ("HOSTS",list(desk.HOSTS))):
+            self.enterContext(patch.object(desk, name, value))
+        self.host = "views-test.onrender.com"
+        self.password = "a" * 30
+
+    def test_missing_disk(self):
+        desk.KEY = "test"
+        with patch.object(Path,"is_mount",return_value=False), self.assertRaises(RuntimeError):
+            render_app.configure(self.host,self.password,Path("/var/data"))
+
+    def test_config(self):
+        for host,pwd in [("example.com", self.password),(self.host,"short")]:
+            with self.assertRaises(RuntimeError):
+                render_app.configure(host,pwd,Path("/var/data"))
+        expected = render_app.configure(self.host,self.password,Path("/var/data"))
+        self.assertFalse(render_app.authenticated("",expected))
+        self.assertFalse(render_app.authenticated("Basic invalid",expected))
+        self.assertTrue(render_app.authenticated("Basic "+expected,expected))
+        self.assertEqual(desk.ORIGIN,"https://"+self.host)
+
+    def test_private_preview(self):
+        from fastapi import FastAPI
+        with patch.object(desk,"app",FastAPI()), patch.dict("os.environ",{
+            "STUDIO_PASSWORD":self.password, "RENDER_EXTERNAL_HOSTNAME":self.host}):
+            app = render_app.build()
+            with TestClient(app,base_url=desk.ORIGIN) as client:
+                self.assertEqual(client.get("/healthz").status_code,200)
+                self.assertEqual(client.get("/api/desk").status_code,401)
+                self.assertEqual(client.get("/api/desk", auth=("owner",self.password)).status_code,404)
