@@ -1,0 +1,9 @@
+*
+!.gitignore
+!README.md
+!studio.py
+!remote.py
+!test_studio.py
+!ai_art.yaml
+!dashboard.py
+!requirements.txt
