@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Views · Script studio</title><link rel="stylesheet" href="/assets/desk.css"><script defer src="/assets/desk.js"></script></head>
+<body><header><nav><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="10" fill="#5841d9"/><path d="M6 10l7 13 4-8m0-5 4 8 5-10" stroke="white" stroke-width="3.5" stroke-linejoin="round"/></svg>Views</div>
+<span class="divider"></span><span class="sub">Script studio</span><div class="grow"></div>
+<button id="key" class="quiet"><i></i><span id="state">Connecting</span></button>
+<button id="library">My drafts</button></nav></header>
+<main><section class="composer"><label for="topic">What’s your next video about?</label>
+<form id="form"><textarea id="topic" rows="2" maxlength="600" required minlength="4" placeholder="e.g. Why are AI companies building their own chips?"></textarea>
+<div class="bar"><span class="tag">Web research</span><span class="sub">8–10 min · English</span><div class="grow"></div>
+<button id="generate" class="primary">✦ &nbsp; Generate script</button></div></form>
+<p id="notice" role="status"></p></section>
+<section class="heading"><div class="line"><span id="kind"></span><span id="stats"></span></div>
+<h1 id="title">Loading your studio…</h1></section>
+<div class="columns">
+<article><div class="tools"><button class="tab active" id="script">Script</button><button class="tab" id="visuals">Shot list</button><button class="tab" id="package">Packaging</button>
+<div class="grow"></div><button id="copy">Copy script</button><button id="download" title="Download full Markdown production pack" aria-label="Download full pack">↓ Export</button></div>
+<div id="pages"></div></article>
+<aside><div class="sideTitle"><h2>Sources <span id="count"></span></h2><button id="all" class="quiet">Show all</button></div>
+<p class="hint" id="hint">Open a source to verify the claim. Mark it reviewed when done.</p>
+<div id="sources"></div></aside></div></main>
+<dialog id="modal"><div class="row"><h2 id="modalTitle"></h2><button id="close" aria-label="Close">×</button></div><div id="modalBody"></div></dialog></body></html>
