@@ -2,3 +2,4 @@
 @media(max-width:850px){.columns{grid-template-columns:1fr}aside{position:static;max-height:none}#pages{padding:0 18px}.tools{padding:10px}.tools button{padding:7px;font-size:12px}.bar{gap:6px;flex-wrap:wrap}.bar .sub,nav .sub,.divider{display:none}.primary{padding:11px}nav{gap:5px}.brand{font-size:19px}nav button{padding:7px}main{padding-top:20px}.tag{font-size:11px}.tools .grow{display:none}.line{flex-wrap:wrap}}
 
 dialog input{display:block;width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;margin:10px 0;font:inherit}dialog input:focus{outline:2px solid #5841d9}
+dialog label{display:block;margin:15px 0}dialog input[type=checkbox]{display:inline-block;width:auto;margin:0 6px 0 0}

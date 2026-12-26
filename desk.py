@@ -23,6 +23,7 @@ ORIGIN = "http://127.0.0.1:8000"
 KEY = os.getenv("GEMINI_API_KEY", "").strip()
 LOCK = threading.Lock()
 CAP = 40
+TEMPORARY = False
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 HOSTS = ["127.0.0.1"]
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=HOSTS)
@@ -150,7 +151,8 @@ def status():
         used = db.execute("SELECT count(*) FROM jobs WHERE day LIKE ?", (str(TODAY())[:7]+"%",)).fetchone()[0]
         history = [{"id": i, "day": d, "title":json.loads(raw)["titles"][0]}
                    for i,d,raw in db.execute("SELECT * FROM jobs WHERE doc IS NOT NULL ORDER BY id DESC LIMIT 100")]
-        return dict(configured=bool(KEY), remaining=max(0,CAP-used), history=history, busy=LOCK.locked())
+        return dict(configured=bool(KEY), temporary=TEMPORARY,
+                    remaining=max(0,CAP-used), history=history, busy=LOCK.locked())
     finally:
         db.close()
 
@@ -172,6 +174,7 @@ def draft(job: int):
 class Idea(BaseModel):
     topic: str = Field(min_length=4, max_length=600)
     approved: StrictBool
+    free_project_confirmed: StrictBool = False
 
 
 @app.post("/api/write")
@@ -180,6 +183,8 @@ def create(body: Idea, request: Request):
         raise HTTPException(403, "Confirm this API request in the studio.")
     if not KEY:
         raise HTTPException(409, "Start the server with --key to enable research.")
+    if TEMPORARY and not body.free_project_confirmed:
+        raise HTTPException(403, "Refresh the studio and confirm that Gemini billing is disabled.")
     topic = body.topic.strip()
     if "://" in topic or len(topic) < 4 or re.search(r"AIza[\w-]{20,}|sk-[\w-]{12,}|AQ\.[\w-]{15,}", topic):
         raise HTTPException(422, "Enter a public topic without credentials.")

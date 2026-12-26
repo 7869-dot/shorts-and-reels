@@ -9,7 +9,7 @@ import render_app
 class RenderTests(TestCase):
     def setUp(self):
         self.enterContext(patch.dict("os.environ",{"FRONTEND_ORIGIN":"https://test-studio.vercel.app"}))
-        for name, value in (("KEY",""), ("ORIGIN",desk.ORIGIN), ("OUT",desk.OUT),
+        for name, value in (("KEY",""), ("TEMPORARY",False), ("ORIGIN",desk.ORIGIN), ("OUT",desk.OUT),
                             ("CAP",desk.CAP), ("HOSTS",list(desk.HOSTS))):
             self.enterContext(patch.object(desk, name, value))
         self.host = "views-test.onrender.com"
@@ -17,8 +17,14 @@ class RenderTests(TestCase):
 
     def test_missing_disk(self):
         desk.KEY = "test"
-        with patch.object(Path,"is_mount",return_value=False), self.assertRaises(RuntimeError):
+        with patch.object(Path,"is_mount",return_value=False):
             render_app.configure(self.host,self.password,Path("/var/data"))
+        self.assertTrue(desk.TEMPORARY)
+        self.assertEqual(desk.OUT,Path("/tmp/views-preview"))
+        with patch.object(Path,"is_mount",return_value=True):
+            render_app.configure(self.host,self.password,Path("/var/data"))
+        self.assertFalse(desk.TEMPORARY)
+        self.assertEqual(desk.OUT,Path("/var/data/newsroom"))
 
     def test_config(self):
         for host,pwd in [("example.com", self.password),(self.host,"short")]:

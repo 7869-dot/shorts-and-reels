@@ -13,14 +13,13 @@
 2. Check your service's public HTTPS address plus /healthz returns ok.
    Copy the public URL and the generated STUDIO_PASSWORD from Render's Environment
    page into the Vercel login dialog. Never enter a model key in this dialog.
-   Expect the sample script. A free preview cannot generate billable drafts.
-3. Only after checking recurring charges, use a paid single-instance Render web
-   service with a persistent disk at /var/data for generation. Review any
-   Blueprint updates before applying so the preview plan does not replace paid
-   settings. Keep one worker. On Render, add GEMINI_API_KEY in Environment and
-   redeploy. Never set that variable on Vercel. Generation refuses to start
-   without persistent storage when a key is set. The remote limit is 10 approved
-   attempts per UTC month. Failed attempts count. Download important drafts.
+   Expect the sample script.
+3. On Render, set GEMINI_API_KEY in Environment and redeploy. Never put it on
+   Vercel. Without a disk, use only a Gemini free project with billing disabled.
+   Confirm that setting before each generation. The app cannot verify it.
+   Temporary SQLite drafts and the 10-attempt monthly counter can be lost
+   on sleep, restart or deploy. Export immediately. A persistent disk at
+   /var/data is optional for durable storage on a paid instance. Use one worker.
 4. Verify the status reads Gemini configured. Only paid or free model calls can
    confirm actual project access. Each Generate click requires confirmation.
    A key with billing enabled may incur costs for both text and retrieved pages.

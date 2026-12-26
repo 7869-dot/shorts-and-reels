@@ -29,8 +29,8 @@ $("close").onclick=()=>$("modal").close();
 function settings(){
   if(apiBase||location.hostname.endsWith(".onrender.com")){
     modal("Render settings",el("p",desk.configured?
-      "API key configured on Render. The studio allows 10 attempts per UTC month. Save a copy of important drafts.":
-      "Preview mode. Before setting GEMINI_API_KEY in Render, attach a persistent disk at /var/data on a paid instance. Never paste secrets in the topic."));
+      (desk.temporary?"Temporary storage. Use only a free Gemini project with billing disabled. Export drafts immediately.":"API key configured on Render. The studio allows 10 attempts per UTC month. Save a copy of important drafts."):
+      "Preview mode. Set GEMINI_API_KEY in Render Environment. Use a free project with billing disabled on temporary storage."));
     return;
   }
   const link=el("a","Open Gemini API keys ↗");
@@ -118,16 +118,16 @@ $("download").onclick=()=>{
   const a=el("a");a.href=URL.createObjectURL(new Blob([pack.markdown],{type:"text/markdown"}));
   a.download="views-"+(job||"sample")+".md";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 };
-async function generate(topic){
+async function generate(topic,confirmed=false){
   if(pending)return;
   $("modal").close();pending=true;$("generate").disabled=true;
   $("topic").disabled=true;$("generate").textContent="Working…";
   notice("Searching tech coverage and writing your draft. Your previous script remains available below.");
   try{
     const result=await api("write",{method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({topic,approved:true})});
+        body:JSON.stringify({topic,approved:true,free_project_confirmed:confirmed})});
     pack=result;job=result.id;tab="script";filter=null;render();
-    notice("Saved to My drafts. Check the source links before recording.");
+    notice(desk.temporary?"Export this draft now. Temporary drafts can disappear when Render sleeps or restarts.":"Saved to My drafts. Check the source links before recording.");
   }catch(e){notice(e.message+" Requests may incur charges even if the draft fails.")}
   finally{
     pending=false;$("generate").disabled=false;$("topic").disabled=false;
@@ -140,6 +140,16 @@ $("form").onsubmit=async e=>{
   if(topic.includes("://")||topic.length<4||/AIza[\w-]{20,}|sk-[\w-]{12,}|AQ\.[\w-]{15,}/.test(topic)){notice("Enter a public idea without credentials.");return}
   await status();
   if(!desk.configured){settings();return}
+  if(desk.temporary&&!desk.busy&&desk.remaining){
+    const label=el("label"), check=el("input");
+    check.type="checkbox";
+    const go=button("Approve & generate",()=>generate(topic,check.checked),"primary");
+    go.disabled=true;check.onchange=()=>go.disabled=!check.checked;
+    label.append(check," I verified that billing is disabled for this Gemini project.");
+    modal("Generate one draft?",el("p",topic),el("p","Keywords go to Hacker News search. Two Gemini requests read articles and write your script. This app cannot check your billing status."),
+      el("p","Export your work immediately. Render can erase drafts and reset the usage counter when it sleeps or restarts."),label,go);
+    return;
+  }
   if(desk.busy||!desk.remaining){notice(desk.busy?"One draft is already running.":"Monthly local limit reached.");return}
   modal("Generate one draft?",el("p",topic),el("p","Search terms go to Hacker News search. Gemini 3.5 Flash-Lite reads up to six public articles and writes your script in two requests. Retrieved content counts toward token usage. Paid accounts may incur charges. No automatic retries."),
     el("p",desk.remaining+" attempts left this month. This app cannot enforce a card limit across your API account."),
@@ -148,7 +158,7 @@ $("form").onsubmit=async e=>{
 async function start(){
   await status();
   await load(desk.history[0]?.id||0);
-  notice("");
+  notice(desk.temporary?"Temporary storage · Export each draft before Render sleeps or restarts.":"");
 }
 function login(){
   const host=el("input"),pwd=el("input"),msg=el("p");

@@ -16,14 +16,13 @@ def configure(host, password, storage):
         raise RuntimeError("Missing Render public hostname")
     if len(password) < 24 or not password.isascii() or password == desk.KEY:
         raise RuntimeError("Set a unique random ASCII STUDIO_PASSWORD (24+ characters)")
-    if desk.KEY and not storage.is_mount():
-        raise RuntimeError("Attach a persistent disk at /var/data before enabling the API")
+    desk.TEMPORARY = not storage.is_mount()
     desk.HOSTS[:] = [host]
     origin = os.environ.get("FRONTEND_ORIGIN", "").rstrip("/")
     if not re.fullmatch(r"https://[a-z0-9-]+\.vercel\.app", origin):
         raise RuntimeError("Set FRONTEND_ORIGIN to your exact production https://...vercel.app URL")
     desk.ORIGIN = origin
-    desk.OUT = storage / "newsroom" if desk.KEY else Path("/tmp/views-preview")
+    desk.OUT = Path("/tmp/views-preview") if desk.TEMPORARY else storage / "newsroom"
     desk.CAP = 10
     return base64.b64encode(("owner:" + password).encode("ascii")).decode("ascii")
 

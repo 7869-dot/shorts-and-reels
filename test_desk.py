@@ -58,6 +58,11 @@ class Studio(unittest.TestCase):
             self.assertFalse(desk.valid_url(link))
 
     def test_generation(self):
+        self.enterContext(patch.object(desk,"TEMPORARY",True))
+        self.assertTrue(self.client.get("/api/desk").json()["temporary"])
+        self.assertEqual(self.generate().status_code,403)
+        self.post.assert_not_called()
+        self.topic["free_project_confirmed"]=True
         doc = self.client.get("/api/draft/0").json()["doc"]
         citations = []
         ids = {}
