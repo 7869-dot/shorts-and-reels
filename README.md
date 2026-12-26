@@ -1,69 +1,65 @@
 # Views · AI and technology documentaries
 
-## Optional private Render web service
+## Gemini studio
 
-The local setup below needs no hosting subscription. For remote access,
-connect this repository to a new **Web Service** in Render. Select main,
-Python 3, root directory left blank, and disable automatic deploys to keep
-control over what code can access your API key. Use these settings:
+[Open the frontend](https://views-script-studio-7869.vercel.app) ·
+[Deploy Render preview](https://render.com/deploy?repo=https://github.com/7869-dot/shorts-and-reels)
 
-| Setting | Value |
-|---|---|
-| Build command | `pip install -r requirements.txt` |
-| Start command | `uvicorn render_app:build --factory --host 0.0.0.0 --port $PORT` |
-| Health check | `/healthz` |
-| Environment | `STUDIO_PASSWORD` set to a unique random 32-character ASCII password |
+### Render backend
 
-First deploy a preview without an OpenAI key. Use the HTTPS onrender.com
-address, username `owner` and the password saved in the Render dashboard.
-An incognito window should require login before displaying the sample.
-Only the health check is public. The preview uses temporary storage.
-Do not use the local desk:app entry point as the public start command.
+1. Sign into Render, choose **New → Blueprint**, connect the GitHub repository
+   on main, and review render.yaml. It requests a free preview and generates a
+   STUDIO_PASSWORD. Keep this password private. Confirm the plan before applying.
+2. Check your service's public HTTPS address plus /healthz returns ok.
+   Copy the public URL and the generated STUDIO_PASSWORD from Render's Environment
+   page into the Vercel login dialog. Never enter a model key in this dialog.
+   Expect the sample script. A free preview cannot generate billable drafts.
+3. Only after checking recurring charges, use a paid single-instance Render web
+   service with a persistent disk at /var/data for generation. Review any
+   Blueprint updates before applying so the preview plan does not replace paid
+   settings. Keep one worker. On Render, add GEMINI_API_KEY in Environment and
+   redeploy. Never set that variable on Vercel. Generation refuses to start
+   without persistent storage when a key is set. The remote limit is 10 approved
+   attempts per UTC month. Failed attempts count. Download important drafts.
+4. Verify the status reads Gemini configured. Only paid or free model calls can
+   confirm actual project access. Each Generate click requires confirmation.
+   A key with billing enabled may incur costs for both text and retrieved pages.
+   The attempt counter cannot enforce a dollar limit. Use a free-tier project
+   with billing disabled if available. No automatic retries.
 
-For live generation, first review recurring costs and choose a paid web
-instance with a disk mounted at `/var/data`. Then set `OPENAI_API_KEY`
-as a secret environment variable on the service and redeploy. The service
-refuses to start with a key unless the mount is present. Use one instance
-and one worker. Hosting has a separate SQLite database and 10 attempts per
-UTC month. The local quota is independent. Use one live environment at a
-time. Neither counter tracks actual charges or limits your provider bill.
-Do not share the password or add secrets to Git. The browser caches HTTP
-Basic credentials, so use a private window and close it after use.
+### Vercel frontend
 
-## Script studio
+Static site only. Use frontend as the Vercel project root, Other framework,
+node build.mjs as build command, dist as output directory. The public service
+URL can optionally be pinned using RENDER_API_URL at build time. Otherwise the
+login asks for it and remembers only the URL. The password stays in tab memory.
+Close the tab to sign out. If the Vercel production origin changes, set
+FRONTEND_ORIGIN to that exact HTTPS origin on Render. Previews are excluded.
+No secret is needed for the frontend. The deployment uses Vercel CLI, so
+redeploy with vercel deploy --cwd frontend --prod after frontend changes.
+The backend does not auto-deploy on push.
 
-From Command Prompt in Views, run `python desk.py --key`. Paste an OpenAI
-project API key at the hidden terminal prompt. Keep the window open and visit
-http://127.0.0.1:8000/ in your browser. Use Ctrl+C to stop the server.
-For sample-only mode, run `python desk.py` without OPENAI_API_KEY set.
-The server requires Python 3.11+ and the packages in requirements.txt.
+### Local option without hosting charges
 
-Type a public topic, click Generate script and review the paid request prompt.
-GPT-5.4 mini uses web search and a second structured writing request.
-The application sends the topic and research notes to OpenAI, sets store=false
-and never sends your key to the browser. API billing is separate from ChatGPT.
-Do not enter private information. Only run on a trusted single-user computer.
+Run python desk.py --key in Command Prompt from Views. Use the hidden Gemini
+key prompt, then visit http://127.0.0.1:8000. The key is held in memory.
+Alternatively use GEMINI_API_KEY in the server environment. For a sample
+without a key run python desk.py. The local limit is 40 approved attempts per
+UTC month, separate from Render. The databases do not sync. Use one live
+environment at a time. Python 3.11+ and requirements.txt are required.
 
-Each approved attempt counts against 40 slots per UTC calendar month,
-including failures. The $0.50 per slot is a conservative local planning
-allowance, not a charge or a guaranteed billing cap. The app does not check
-your available credits. Check platform.openai.com billing before generating.
-The counter is local to runtime/newsroom/desk.db. Other applications, deleting
-the database, rate changes or billing taxes can affect total spending.
+### Research coverage and privacy
 
-Review the cited links alongside each chapter. A citation shows that the
-search returned the URL, not that the claim is true. Dates on source cards
-refer to retrieval. The sample was researched December 26, 2026.
-Review checkmarks stay in browser storage. My drafts shows up to 100 saved
-episodes. Export downloads Markdown. This folder may sync through OneDrive.
+Submit only public topics. Keywords go to the Hacker News Algolia search API.
+The backend also checks publisher feeds. Gemini 3.5 Flash-Lite reads up to
+six article URLs with URL Context. Only successful retrievals are eligible for
+citation. A second Gemini request drafts narration from the brief. No Google
+Search grounding is used. This is limited discovery, not exhaustive coverage.
+Verify dates, source quality, competing views and individual claims. Archived
+drafts live in SQLite. Checkmarks stay in the browser. The local project may sync
+through OneDrive. Export produces Markdown for editing.
 
-Start with [the pilot recording script and edit plan](pilot.md). The working
-format is an 8–10 minute, English-language 16:9 explainer. Each episode
-answers one concrete question with primary evidence, a worked example,
-a counterargument and a conclusion. The pilot models costs as of December
-26, 2026. It does not claim that a film was rendered.
-
-## Make the next episode
+## Alternative manual CLI workflow
 
 Open Command Prompt in Views. Python 3.11 or later is sufficient.
 

@@ -14,6 +14,7 @@ class Studio(unittest.TestCase):
         self.addCleanup(t.cleanup)
         self.enterContext(patch.object(desk, "OUT", Path(t.name)))
         self.enterContext(patch.object(desk, "KEY", "test-key"))
+        self.links = self.enterContext(patch("desk.discover",return_value={"S1":"https://example.com","S2":"https://example.org"}))
         self.post = self.enterContext(patch("desk.httpx.post"))
         self.client = self.enterContext(TestClient(desk.app, base_url=desk.ORIGIN))
         self.topic = {"topic": "The price of AI video", "approved": True}
@@ -61,23 +62,50 @@ class Studio(unittest.TestCase):
         citations = []
         ids = {}
         for i,s in enumerate(doc["sources"]):
-            citations.append(dict(type="url_citation",start_index=i,end_index=i+1,url=s.pop("url")))
+            url = s.pop("url")
+            self.links.return_value[f"S{i+1}"]=url
+            citations.append(dict(urlRetrievalStatus="URL_RETRIEVAL_STATUS_SUCCESS",retrievedUrl=url))
             s.pop("checked")
             ids[s["id"]] = s["id"] = f"S{i+1}"
         for scene in doc["scenes"]:
             scene["refs"] = [ids[r] for r in scene["refs"]]
         def response(text,annotations):
-            return {"status":"completed","output":[{"type":"message","content":[
-                {"type":"output_text","text":text,"annotations":annotations}]}]}
+            return {"candidates":[{"finishReason":"STOP","content":{"parts":[{"text":text}]},
+                     "urlContextMetadata":{"urlMetadata":annotations}}]}
         self.post.return_value.status_code=200
         self.post.return_value.json.side_effect=[response("abcd",citations), response(json.dumps(doc),[])]
         r=self.generate()
         self.assertEqual(r.status_code,200,r.text[:100])
         self.assertEqual(self.post.call_count,2)
-        self.assertEqual(self.post.call_args_list[0].kwargs["json"]["max_tool_calls"],3)
+        first, second = self.post.call_args_list
+        self.assertIn("gemini-3.5-flash-lite:generateContent",first.args[0])
+        self.assertEqual(first.kwargs["headers"]["x-goog-api-key"], "test-key")
+        self.assertNotIn("test-key",str(first.kwargs["json"]))
+        self.assertNotIn("tools",second.kwargs["json"])
+        self.assertIn("responseJsonSchema",second.kwargs["json"]["generationConfig"])
+        self.assertEqual(self.post.call_args_list[0].kwargs["json"]["tools"],[{"url_context":{}}])
         self.assertEqual(self.client.get("/api/draft/1").json()["doc"],r.json()["doc"])
         self.assertEqual(len(self.client.get("/api/desk").json()["history"]),1)
 
     def test_missing_citations(self):
         with self.assertRaises(desk.HTTPException):
-            desk.evidence([{"text":"No evidence"}])
+            desk.evidence({}, {})
+
+    def test_rejected_articles(self):
+        links=self.links.return_value
+        meta=[{"retrievedUrl":links["S1"],"urlRetrievalStatus":"URL_RETRIEVAL_STATUS_SUCCESS"},
+              {"retrievedUrl":links["S2"],"urlRetrievalStatus":"URL_RETRIEVAL_STATUS_PAYWALL"},
+              {"retrievedUrl":"https://other.org","urlRetrievalStatus":"URL_RETRIEVAL_STATUS_SUCCESS"}]
+        with self.assertRaises(desk.HTTPException):
+            desk.evidence({"urlContextMetadata":{"urlMetadata":meta}},links)
+
+    def test_no_search_results_no_model_calls(self):
+        self.links.return_value={}
+        self.assertEqual(self.generate().status_code,422)
+        self.post.assert_not_called()
+
+    def test_block_key_as_topic(self):
+        self.topic["topic"]="AIza"+"X"*30
+        self.assertEqual(self.generate().status_code,422)
+        self.links.assert_not_called()
+        self.post.assert_not_called()

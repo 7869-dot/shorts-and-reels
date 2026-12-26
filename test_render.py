@@ -8,6 +8,7 @@ import render_app
 
 class RenderTests(TestCase):
     def setUp(self):
+        self.enterContext(patch.dict("os.environ",{"FRONTEND_ORIGIN":"https://test-studio.vercel.app"}))
         for name, value in (("KEY",""), ("ORIGIN",desk.ORIGIN), ("OUT",desk.OUT),
                             ("CAP",desk.CAP), ("HOSTS",list(desk.HOSTS))):
             self.enterContext(patch.object(desk, name, value))
@@ -27,14 +28,20 @@ class RenderTests(TestCase):
         self.assertFalse(render_app.authenticated("",expected))
         self.assertFalse(render_app.authenticated("Basic invalid",expected))
         self.assertTrue(render_app.authenticated("Basic "+expected,expected))
-        self.assertEqual(desk.ORIGIN,"https://"+self.host)
+        self.assertEqual(desk.ORIGIN,"https://test-studio.vercel.app")
 
     def test_private_preview(self):
         from fastapi import FastAPI
         with patch.object(desk,"app",FastAPI()), patch.dict("os.environ",{
             "STUDIO_PASSWORD":self.password, "RENDER_EXTERNAL_HOSTNAME":self.host}):
             app = render_app.build()
-            with TestClient(app,base_url=desk.ORIGIN) as client:
+            with TestClient(app,base_url="https://"+self.host) as client:
+                headers = {"Origin":desk.ORIGIN,"Access-Control-Request-Method":"POST",
+                           "Access-Control-Request-Headers":"authorization,content-type"}
+                res=client.options("/api/write",headers=headers)
+                self.assertEqual(res.headers["access-control-allow-origin"],desk.ORIGIN)
+                headers["Origin"]="https://untrusted.vercel.app"
+                self.assertEqual(client.options("/api/write",headers=headers).status_code,400)
                 self.assertEqual(client.get("/healthz").status_code,200)
                 self.assertEqual(client.get("/api/desk").status_code,401)
                 self.assertEqual(client.get("/api/desk", auth=("owner",self.password)).status_code,404)

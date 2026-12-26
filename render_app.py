@@ -6,6 +6,7 @@ import secrets
 from pathlib import Path
 
 from fastapi.responses import PlainTextResponse
+from fastapi.middleware.cors import CORSMiddleware
 
 import desk
 
@@ -18,7 +19,10 @@ def configure(host, password, storage):
     if desk.KEY and not storage.is_mount():
         raise RuntimeError("Attach a persistent disk at /var/data before enabling the API")
     desk.HOSTS[:] = [host]
-    desk.ORIGIN = "https://" + host
+    origin = os.environ.get("FRONTEND_ORIGIN", "").rstrip("/")
+    if not re.fullmatch(r"https://[a-z0-9-]+\.vercel\.app", origin):
+        raise RuntimeError("Set FRONTEND_ORIGIN to your exact production https://...vercel.app URL")
+    desk.ORIGIN = origin
     desk.OUT = storage / "newsroom" if desk.KEY else Path("/tmp/views-preview")
     desk.CAP = 10
     return base64.b64encode(("owner:" + password).encode("ascii")).decode("ascii")
@@ -44,4 +48,6 @@ def build():
                 "WWW-Authenticate": 'Basic realm="Views"',
                 "Cache-Control": "no-store"})
         return await call_next(request)
-    return app
+    return CORSMiddleware(app, allow_origins=[desk.ORIGIN],
+                          allow_methods=["GET", "POST"],
+                          allow_headers=["Authorization", "Content-Type"])

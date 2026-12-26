@@ -9,9 +9,13 @@ function el(tag, text, cls) {
 function button(label,action,cls) {
   const b=el("button",label,cls); b.onclick=action; return b;
 }
+let apiBase=window.VIEWS_API||"",auth="";
 let desk, pack, job=0, tab="script", filter=null, pending=false;
 async function api(path,opts) {
-  const r=await fetch("/api/"+path,opts), data=await r.json();
+  const r=await fetch(apiBase+"/api/"+path,{...opts,redirect:"error",
+    headers:{...opts?.headers,...(auth?{Authorization:auth}:{})}});
+  if(r.status===401) throw Error("Check the studio password.");
+  const data=await r.json();
   if(!r.ok) throw Error(typeof data.detail==="string"?data.detail:"Check the topic and try again.");
   return data;
 }
@@ -23,21 +27,21 @@ function modal(title,...nodes){
 }
 $("close").onclick=()=>$("modal").close();
 function settings(){
-  if(location.hostname.endsWith(".onrender.com")){
+  if(apiBase||location.hostname.endsWith(".onrender.com")){
     modal("Render settings",el("p",desk.configured?
       "API key configured on Render. The studio allows 10 attempts per UTC month. Save a copy of important drafts.":
-      "Preview mode. Before setting OPENAI_API_KEY in Render, attach a persistent disk at /var/data on a paid instance. Never paste secrets in the topic."));
+      "Preview mode. Before setting GEMINI_API_KEY in Render, attach a persistent disk at /var/data on a paid instance. Never paste secrets in the topic."));
     return;
   }
-  const link=el("a","Open OpenAI API keys ↗");
-  link.href="https://platform.openai.com/api-keys";link.target="_blank";link.rel="noopener noreferrer";
-  modal("OpenAI API",el("p",desk.configured?"Key loaded on the server. API access is checked only when you generate.":"Preview mode. In Command Prompt, stop the server with Ctrl+C. Restart it with the command below and paste the key into the hidden terminal prompt."),
+  const link=el("a","Open Gemini API keys ↗");
+  link.href="https://aistudio.google.com/apikey";link.target="_blank";link.rel="noopener noreferrer";
+  modal("Gemini API",el("p",desk.configured?"Key loaded on the server. API access is checked only when you generate.":"Preview mode. In Command Prompt, stop the server with Ctrl+C. Restart it with the command below and paste the key into the hidden terminal prompt."),
     el("code","python desk.py --key"),el("p","Never put a key in the topic. Only submit public ideas. Drafts are saved in runtime/newsroom inside your project folder, which may sync through OneDrive."),link);
 }
 $("key").onclick=settings;
 async function status(){
   desk=await api("desk");
-  $("state").textContent=desk.configured?"OpenAI configured":"Set up API";
+  $("state").textContent=desk.configured?"Gemini configured":"Set up API";
   $("key").querySelector("i").classList.toggle("ready",desk.configured);
 }
 async function load(id){
@@ -118,7 +122,7 @@ async function generate(topic){
   if(pending)return;
   $("modal").close();pending=true;$("generate").disabled=true;
   $("topic").disabled=true;$("generate").textContent="Working…";
-  notice("Searching the web and writing your draft. Your previous script remains available below.");
+  notice("Searching tech coverage and writing your draft. Your previous script remains available below.");
   try{
     const result=await api("write",{method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify({topic,approved:true})});
@@ -133,12 +137,42 @@ async function generate(topic){
 $("form").onsubmit=async e=>{
   e.preventDefault();if(pending)return;
   const topic=$("topic").value.trim();
-  if(topic.length<4||/sk-[\w-]{12,}|AQ\.[\w-]{15,}/.test(topic)){notice("Enter a public idea without credentials.");return}
+  if(topic.includes("://")||topic.length<4||/AIza[\w-]{20,}|sk-[\w-]{12,}|AQ\.[\w-]{15,}/.test(topic)){notice("Enter a public idea without credentials.");return}
   await status();
   if(!desk.configured){settings();return}
   if(desk.busy||!desk.remaining){notice(desk.busy?"One draft is already running.":"Monthly local limit reached.");return}
-  modal("Approve one paid draft?",el("p",topic),el("p","This sends your topic to OpenAI using GPT-5.4 mini. Up to 3 web tool calls and 2 model requests. The local budget reserves $0.50 per attempt. Actual billing varies. No automatic retries."),
+  modal("Generate one draft?",el("p",topic),el("p","Search terms go to Hacker News search. Gemini 3.5 Flash-Lite reads up to six public articles and writes your script in two requests. Retrieved content counts toward token usage. Paid accounts may incur charges. No automatic retries."),
     el("p",desk.remaining+" attempts left this month. This app cannot enforce a card limit across your API account."),
     button("Approve & generate",()=>generate(topic),"primary"));
 };
-status().then(()=>load(desk.history[0]?.id||0)).catch(()=>notice("Unable to reach the local server."));
+async function start(){
+  await status();
+  await load(desk.history[0]?.id||0);
+  notice("");
+}
+function login(){
+  const host=el("input"),pwd=el("input"),msg=el("p");
+  host.type="url";host.placeholder="https://your-service.onrender.com";
+  host.value=apiBase||localStorage.getItem("views-host")||"";
+  host.readOnly=!!window.VIEWS_API;
+  pwd.type="password";pwd.placeholder="Studio password";pwd.autocomplete="current-password";
+  const connect=button("Connect",async()=>{
+    const url=host.value.trim().replace(/\/$/,"");
+    if(!/^https:\/\/[a-z0-9-]+\.onrender\.com$/.test(url)||pwd.value.length<24||/^(AIza|AQ\.|sk-)/.test(pwd.value)||!/^[ -~]+$/.test(pwd.value)){
+      msg.textContent="Enter your Render URL and studio password.";return;
+    }
+    apiBase=url;auth="Basic "+btoa("owner:"+pwd.value);
+    pwd.value="";connect.disabled=true;msg.textContent="Connecting to Render…";
+    try{await start();localStorage.setItem("views-host",url);$("modal").close()}
+    catch(e){auth="";msg.textContent=e.message.includes("password")?e.message:"Cannot connect. Check the Render service and FRONTEND_ORIGIN."}
+    finally{connect.disabled=false}
+  },"primary");
+  pwd.onkeydown=e=>{if(e.key==="Enter")connect.click()};
+  modal("Connect your studio",el("p","Use your Render service URL and STUDIO_PASSWORD. Never enter your Gemini key here."),host,pwd,msg,connect);
+}
+if(window.VIEWS_API!==""||location.hostname!=="127.0.0.1"){
+  $("state").textContent="Connect";
+  $("key").onclick=()=>desk?settings():login();
+  $("modal").onclose=()=>{if(!desk)login()};
+  login();
+}else start().catch(()=>notice("Unable to reach the local server."));
