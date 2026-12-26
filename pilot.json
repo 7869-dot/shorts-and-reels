@@ -1,0 +1,106 @@
+{
+  "titles": [
+    "What Would It Cost to Generate Every Frame of an 8-Minute Video?",
+    "The $20 AI Video Challenge, Priced Shot by Shot"
+  ],
+  "thumbnail": "Draw a timeline with 12 of 32 blocks filled in gold. Large text: $20 GONE. Leave the remaining blocks outlined.",
+  "description": "An eight-minute film, a $20 budget and a calculator. Using December 2026 API prices, we work out how much footage we could generate, how failed takes change the bill, and where an editor could spend less. This is a cost model, not a production test.",
+  "sources": [
+    {
+      "id": "A",
+      "url": "https://aistudio.google.com/docs/pricing",
+      "claim": "Gemini Omni 1.2 Flash standard video output costs $12 per million tokens. Token rates per second are 1,931 at 360p, 5,792 at 720p and 8,688 for upscaled 1080p.",
+      "checked": "2026-12-26"
+    },
+    {
+      "id": "B",
+      "url": "https://aistudio.google.com/docs/omni",
+      "claim": "Omni supports generated clips up to 15 seconds, 16:9 framing and synchronized audio.",
+      "checked": "2026-12-26"
+    },
+    {
+      "id": "C",
+      "url": "https://developers.openai.com/api/docs/deprecations",
+      "claim": "OpenAI lists September 24, 2026 as the shutdown date for Sora 2 API models.",
+      "checked": "2026-12-26"
+    },
+    {
+      "id": "D",
+      "url": "https://aistudio.google.com/docs/video",
+      "claim": "The Gemini API retired Veo 3.1 Preview models on October 22, 2026. Google distinguishes other deployment options.",
+      "checked": "2026-12-26"
+    }
+  ],
+  "scenes": [
+    {
+      "chapter": "The empty timeline",
+      "visual": "Draw 32 equal rectangles across a 16:9 canvas. Light up 12, then stop. Hold the empty space for two beats.",
+      "refs": [
+        "A",
+        "B"
+      ],
+      "voice": "Imagine you give me twenty dollars and ask me to make an eight minute film. Every second of the picture has to come from an AI video generator. I get to pick the shots. I get to write the story. And to make this almost ridiculously easy, let's say every single take comes out perfect.\n\nHere's where the money runs out.\n\nWe're three minutes in. Our main character has just found a strange machine under the floorboards. She's about to switch it on. And we've got five whole minutes of empty timeline.\n\nThat's the result I got when I priced this out using one of Google's video models. I haven't spent the twenty dollars. We're going to do the calculation together, then change one rule and see if we can actually finish the film."
+    },
+    {
+      "chapter": "A price with an expiration date",
+      "visual": "Create a two-row timeline of API shutdowns. Label the products precisely. Show the date of the pricing check.",
+      "refs": [
+        "C",
+        "D"
+      ],
+      "voice": "First, we need a date on this experiment. I'm using prices checked on December twenty sixth, twenty twenty six. If you're watching later, look at the links in the description before you plan a project around these numbers.\n\nHere's why that matters. Say you saved a tutorial earlier this year showing how to generate footage through the Sora Two API. OpenAI lists September twenty fourth as the shutdown date for those models. Then on October twenty second, Google shut down the preview versions of Veo three point one in the Gemini API.\n\nThat second detail is surprisingly easy to get wrong. The words preview and Gemini API matter. Google also points developers to other ways of accessing Veo. A particular route to a model can disappear while the name still shows up elsewhere.\n\nSo for this calculation, we're going to pin down a model, a resolution and a way to buy it."
+    },
+    {
+      "chapter": "What a second costs",
+      "visual": "Animate the equation 8,688 × 12 ÷ 1,000,000 = $0.104256. Add the separate label ‘upscaled 1080p’.",
+      "refs": [
+        "A",
+        "B"
+      ],
+      "voice": "I'm using Gemini Omni one point two Flash through Google's API at standard prices. We're making a horizontal film in sixteen by nine. We'll ask for ten eighty p output, which Google describes as upscaled. That's worth knowing if you're comparing this with a camera that records at that resolution.\n\nNow look at the two numbers on the pricing page. The first one says twelve dollars per million video output tokens. A token here is a unit Google uses to count the output. I can't picture a million tokens. I can picture a second of footage.\n\nThat's where the second number comes in. At this setting, Google counts eight thousand six hundred and eighty eight tokens for each second. Multiply that by twelve dollars and divide by a million. We get a little over ten cents a second.\n\nThat sounds cheap. Let's fill the timeline."
+    },
+    {
+      "chapter": "The best possible take",
+      "visual": "Show 480 ÷ 15 = 32, then $50.04. Animate the balance after 12 clips ($1.23 left) and the cost of clip 13.",
+      "refs": [
+        "A",
+        "B"
+      ],
+      "voice": "Eight minutes gives us four hundred and eighty seconds. The model can generate up to fifteen seconds in a clip. If we use the full length every time, we need thirty two clips.\n\nOne of those clips costs about a dollar fifty six in video output. Carry the unrounded price through all thirty two clips and we get fifty dollars and four cents. That's just the picture generation line of our budget. I'm leaving out input charges, any separate planning tools, taxes and the time someone spends editing.\n\nOn twenty dollars we can afford twelve complete fifteen second clips. We have about a dollar twenty three left. We could buy a few extra seconds with a shorter request. We can't buy the whole thirteenth clip.\n\nAnd remember the generous deal we made at the beginning? Every shot was perfect. Let's look at how easy it is to break that deal."
+    },
+    {
+      "chapter": "The hand on the switch",
+      "visual": "Storyboard three attempts using original line drawings. Highlight five selected seconds in green and unused footage in gray.",
+      "refs": [
+        "A",
+        "B"
+      ],
+      "voice": "Go back to the machine under the floorboards. I want a close up of a hand reaching for a brass switch. As the switch clicks, a little red bulb comes on.\n\nIn our imaginary first take the light is on from the beginning. In the second take the switch looks beautiful, but it's on the wrong side of the machine. The third take has exactly the moment I want. I cut five seconds out of it.\n\nIf I ordered three fifteen second clips, I just bought forty five seconds of video to put five seconds on screen. That's about four dollars and sixty nine cents for a single cut. This is a made up editing example. It doesn't tell us how often this model makes mistakes.\n\nIt does give us a useful question to ask on a real production. For every minute that survives the edit, how many minutes did we pay to generate?"
+    },
+    {
+      "chapter": "Three versions of the same film",
+      "visual": "Draw three price bars with a dotted $20 line. Label them $50.04, $33.36 and $11.12. Keep the retry scenario separate.",
+      "refs": [
+        "A"
+      ],
+      "voice": "Let's take the same eight minute film and change the output setting. At seven twenty p the video tokens cost about thirty three dollars and thirty six cents for the full timeline. At three sixty p the figure drops to about eleven dollars and twelve cents.\n\nNow we're under budget. But there's a catch. We changed what we were buying. A lower resolution version might be useful for checking a sequence of shots. Whether you'd want to watch that version on a large screen is another question.\n\nAnd if we generated the entire low resolution film as a rehearsal and then requested the whole thing again at ten eighty p, we'd be spending more than sixty one dollars on video output alone. The rehearsal only saves money if it helps us avoid enough expensive mistakes later.\n\nI'd try a different edit first."
+    },
+    {
+      "chapter": "Spend the money on the moment",
+      "visual": "Build an original overhead floor plan, draw the circuit, demonstrate a real light switch with self-shot footage, then reveal the machine.",
+      "refs": [
+        "A",
+        "B"
+      ],
+      "voice": "What if the only generated footage in our film was the part we couldn't easily make ourselves?\n\nI'd draw a floor plan of the house and trace the path of a wire from the basement to the bedroom. I'd record the sound of a switch in my own room. I'd film my hand lifting a loose wooden board. And I'd save the generator for the moment the machine wakes up and the walls of the house begin to breathe.\n\nLet's give ourselves six generated sequences of ten seconds each. We'll budget for two attempts at every sequence. That's a hundred and twenty seconds of generated output. At the original resolution, the cost comes to about twelve dollars and fifty one cents.\n\nWe've left more than seven dollars for other charges and mistakes. We've also given ourselves seven minutes of material to create some other way. That's a real workload, and it belongs in the decision."
+    },
+    {
+      "chapter": "The test I would run first",
+      "visual": "Return to the opening timeline. Replace empty blocks with diagrams and camera icons. End on the glowing red bulb and a three-column cost log.",
+      "refs": [
+        "A"
+      ],
+      "voice": "Before committing to a whole episode, I'd build one scene. Pick the hardest shot, write down what has to happen, and decide in advance what would make you reject it. Then record three things. How much you paid, how many seconds you kept, and how long the edit took.\n\nIf the shot costs more than you can afford to repeat, you've learned that while there's still time to rewrite the scene.\n\nSo can we make our eight minute film for twenty dollars? With every frame generated at the original setting, the numbers say no. With a mix of drawings, footage we shoot ourselves and a handful of carefully chosen generated shots, the video output fits. The rest depends on the work we can do ourselves.\n\nFor me, the shot worth buying is the one where the house takes its first breath. Which shot would you save your twenty dollars for?"
+    }
+  ]
+}

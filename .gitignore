@@ -1,9 +1,7 @@
 *
 !.gitignore
 !README.md
-!studio.py
-!remote.py
-!test_studio.py
-!ai_art.yaml
-!dashboard.py
-!requirements.txt
+!newsroom.py
+!test_newsroom.py
+!pilot.json
+!pilot.md
